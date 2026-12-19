@@ -1,0 +1,19 @@
+# Виртуальное окружение
+.venv/
+venv/
+
+# Секреты и локальные настройки
+.env
+
+# Кэш Python и pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Отчёты Allure
+allure-results/
+allure-report/
+
+# Настройки IDE
+.vscode/
+.idea/
