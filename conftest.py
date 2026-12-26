@@ -1,3 +1,6 @@
+import uuid
+from typing import Callable
+
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
@@ -5,6 +8,8 @@ from webdriver_manager.chrome import ChromeDriverManager
 
 from api.client import YouGileClient
 from config.settings import settings
+from ui.login_page import LoginPage
+from ui.project_page import ProjectsPage
 
 
 @pytest.fixture(scope="function")
@@ -12,6 +17,9 @@ def driver() -> webdriver.Chrome:  # type: ignore
     """Открывает Google Chrome и закрывает после теста."""
     options = webdriver.ChromeOptions()
     options.add_argument("--start-maximized")
+    options.add_argument("--log-level=3")
+    options.add_argument("--disable-logging")
+    options.add_experimental_option("excludeSwitches", ["enable-logging"])
 
     driver = webdriver.Chrome(
         service=Service(ChromeDriverManager().install()),
@@ -22,6 +30,31 @@ def driver() -> webdriver.Chrome:  # type: ignore
     driver.quit()
 
 
+@pytest.fixture(scope="function")
+def cleanup_project(driver: webdriver.Chrome) -> Callable[[str], None]:
+    created_projects: list[str] = []
+
+    def register(project_name: str) -> None:
+        created_projects.append(project_name)
+
+    yield register
+
+    print("\n=== TEARDOWN cleanup_project ===")
+    print("Проекты для удаления:", created_projects)
+
+    if created_projects:
+        projects_page = ProjectsPage(driver)
+        projects_page.open()
+
+        for project_name in created_projects:
+            present = projects_page.is_project_present(project_name)
+            print(f"Проект «{project_name}» найден: {present}")
+            if present:
+                print(f"Удаляем «{project_name}»")
+                projects_page.delete_project(project_name)
+                print(f"Проект «{project_name}» удалён")
+                
+                
 @pytest.fixture(scope="session")
 def api_client() -> YouGileClient:
     """Базовый API-клиент без токена."""
@@ -47,7 +80,10 @@ def api_token(api_client: YouGileClient) -> str:
 
 
 @pytest.fixture(scope="session")
-def authorized_client(api_client: YouGileClient, api_token: str) -> YouGileClient:
+def authorized_client(
+    api_client: YouGileClient,
+    api_token: str,
+) -> YouGileClient:
     """Клиент с установленным токеном."""
     api_client.set_token(api_token)
     return api_client

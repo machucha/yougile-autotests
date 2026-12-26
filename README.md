@@ -14,11 +14,13 @@
 
 - `api/` — API-клиент
 - `config/` — настройки (`.env`, `settings.py`)
-- `ui/` — Page Object (LoginPage, ProjectsPage)
+- `ui/` — Page Object (`LoginPage`, `ProjectsPage`)
 - `tests_ui/` — 5 UI-автотестов
 - `tests_api/` — 5 API-автотестов
-- `conftest.py` — фикстуры
-- `pytest.ini` — настройки запуска
+- `postman/` — Postman-коллекция
+- `docs/` — подтверждение прогонов (скриншоты/логи)
+- `conftest.py` — фикстуры (драйвер, API-клиент, cleanup_project)
+- `pytest.ini` — настройки запуска и маркеры
 
 ## Установка
 
