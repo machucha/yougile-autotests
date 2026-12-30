@@ -9,10 +9,9 @@ class ProjectsPage:
     """Страница раздела «Моя компания»."""
 
     ADD_BUTTON = (
-        By.XPATH,
-        "//div[contains(@class, 'cursor-pointer') and "
-        ".//span[contains(text(), 'Добавить проект')]]",
-    )
+    By.CSS_SELECTOR,
+    "[data-testid='add-company-project-button']",
+)
     PROJECT_WITH_TASKS = (
         By.CSS_SELECTOR,
         '[data-testid="menu-item-add-default-project"]',
@@ -99,9 +98,7 @@ class ProjectsPage:
     def is_project_present(self, name: str) -> bool:
         """Проверяет, отображается ли проект с таким названием."""
         locator = (By.XPATH, f"//*[contains(text(), '{name}')]")
-        return self.wait.until(
-            EC.presence_of_element_located(locator)
-        ) is not None
+        return bool(self.driver.find_elements(*locator))
 
     def is_project_absent(self, name: str) -> bool:
         """Проверяет, что проект с таким названием отсутствует."""
@@ -184,9 +181,7 @@ class ProjectsPage:
     def is_task_present(self, task_name: str) -> bool:
         """Проверяет, отображается ли задача с таким названием."""
         locator = (By.XPATH, f"//*[contains(text(), '{task_name}')]")
-        return self.wait.until(
-            EC.presence_of_element_located(locator)
-        ) is not None
+        return bool(self.driver.find_elements(*locator))
 
     def is_task_absent(self, task_name: str) -> bool:
         """Проверяет, что задача с таким названием отсутствует."""

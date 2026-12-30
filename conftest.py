@@ -1,4 +1,3 @@
-import uuid
 from typing import Callable
 
 import pytest
@@ -8,7 +7,6 @@ from webdriver_manager.chrome import ChromeDriverManager
 
 from api.client import YouGileClient
 from config.settings import settings
-from ui.login_page import LoginPage
 from ui.project_page import ProjectsPage
 
 
@@ -87,3 +85,19 @@ def authorized_client(
     """Клиент с установленным токеном."""
     api_client.set_token(api_token)
     return api_client
+
+@pytest.fixture(scope="function")
+def project_cleanup(authorized_client: YouGileClient):
+    """Фикстура для удаления проекта после теста через API."""
+    created_ids: list[str] = []
+
+    def register(project_id: str) -> None:
+        created_ids.append(project_id)
+
+    yield register
+
+    for project_id in created_ids:
+        authorized_client.put(
+            f"/projects/{project_id}",
+            json={"deleted": True},
+        )
